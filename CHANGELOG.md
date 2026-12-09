@@ -22,6 +22,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+### Added
+
+- **Python 3.15 support**: CI test matrix, PyPI classifiers, and cibuildwheel builds (`cp315`) now include 3.15. Wheel builds use cibuildwheel 4.3.5, which ships CPython 3.15.
+
 ## [0.2.5]
 
 ### Fixed
