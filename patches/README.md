@@ -5,7 +5,7 @@ directory are applied to it in place and are already present in the committed
 tree. They exist so that a mongoose update does not silently drop them.
 
 **There are currently no active patches.** The vendored tree is pristine
-mongoose 7.23.
+mongoose 7.24.
 
 Each patched site carries a `cymongoose patch NNNN` comment. To find them:
 
@@ -59,8 +59,7 @@ failed for roughly 0.8% of otherwise valid EC chains, `P(r or s short) = 2/256`.
 regression coverage. They pin the case with the committed certificates in
 `tests/certs/short_sig_*`, whose CA signature has a 31-byte `r`.
 
-The same defect is still present in 7.23 for secp384r1, which 7.22 added:
-the `issuer->pubkey.len == 96` branch copies `N = 48` bytes without padding.
-`MG_UECC_SUPPORTS_secp384r1` defaults to 1, so it is reachable.
-`0001-upstream-issue.md` and `0001-upstream-repro.c` are kept for retargeting
-that report at the P-384 branch; both currently describe the closed P-256 case.
+The same defect was present in 7.22 and 7.23 for secp384r1. 7.24 fixed it:
+`unpadlen()` pads short integers for both the 32- and 48-byte cases.
+`0001-upstream-issue.md` and `0001-upstream-repro.c` describe the closed P-256
+case and no longer have a target.

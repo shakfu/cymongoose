@@ -818,7 +818,10 @@ cdef class Connection:
         self.reply(status_code, body, merged)
 
     def serve_dir(self, HttpMessage message, root_dir: str, extra_headers: str = "", mime_types: str = "", page404: str = "") -> None:
-        """Serve files from a directory using Mongoose's built-in static handler."""
+        """Serve files from a directory using Mongoose's built-in static handler.
+
+        Directories without an index file are listed. Upload and delete are not enabled.
+        """
         if message._msg == NULL:
             raise ValueError("HttpMessage is not valid for this event")
         cdef mg_http_serve_opts opts
@@ -826,6 +829,7 @@ cdef class Connection:
         # Keep Python bytes objects alive - opts struct contains pointers to their buffers
         cdef bytes root_b = root_dir.encode("utf-8")
         opts.root_dir = root_b
+        opts.enable_dir_listing = True  # 7.23 default on Unix/Win32; 7.24 made it opt-in
         cdef bytes extra_headers_b
         cdef bytes mime_types_b
         cdef bytes page404_b

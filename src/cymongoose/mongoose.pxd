@@ -109,7 +109,6 @@ cdef extern from "mongoose.h":
         unsigned int is_closing
         unsigned int is_full
         unsigned int is_tls_throttled
-        unsigned int is_resp
         unsigned int is_readable
         unsigned int is_writable
 
@@ -191,6 +190,9 @@ cdef extern from "mongoose.h":
         const char *mime_types
         const char *page404
         mg_fs *fs
+        bint enable_delete
+        bint enable_upload
+        bint enable_dir_listing
 
     cdef struct mg_fs:
         pass

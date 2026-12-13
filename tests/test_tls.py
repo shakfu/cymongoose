@@ -72,19 +72,32 @@ def test_tls_init_method_exists():
         manager.close()
 
 
-def test_tls_init_with_empty_opts():
-    """Test tls_init with empty TlsOpts."""
+def _server_opts(**kw):
+    """TlsOpts carrying the committed server cert and key."""
+    return TlsOpts(
+        cert=(CERT_DIR / "short_sig_server.crt").read_bytes(),
+        key=(CERT_DIR / "short_sig_server.key").read_bytes(),
+        **kw,
+    )
+
+
+def test_tls_init_listener_without_cert_closes():
+    """A server-side tls_init with no certificate errors and closes (mongoose >= 7.24)."""
     manager = Manager()
+    errors = []
 
     try:
-        listener = manager.listen("http://127.0.0.1:0")
+        listener = manager.listen(
+            "http://127.0.0.1:0",
+            handler=lambda conn, ev, data: ev == MG_EV_ERROR and errors.append(data),
+        )
         manager.poll(10)
 
-        opts = TlsOpts()
-        listener.tls_init(opts)
+        listener.tls_init(TlsOpts())
         manager.poll(10)
 
-        assert listener.is_listening
+        assert not listener.is_listening
+        assert any("No server certificate" in str(e) for e in errors)
     finally:
         manager.close()
 
@@ -97,7 +110,7 @@ def test_tls_init_with_skip_verification():
         listener = manager.listen("http://127.0.0.1:0")
         manager.poll(10)
 
-        opts = TlsOpts(skip_verification=True)
+        opts = _server_opts(skip_verification=True)
         listener.tls_init(opts)
         manager.poll(10)
 
@@ -114,7 +127,7 @@ def test_tls_free():
         listener = manager.listen("http://127.0.0.1:0")
         manager.poll(10)
 
-        opts = TlsOpts()
+        opts = _server_opts()
         listener.tls_init(opts)
         manager.poll(10)
 
@@ -165,13 +178,13 @@ def test_tls_init_multiple_times():
         listener = manager.listen("http://127.0.0.1:0")
         manager.poll(10)
 
-        opts1 = TlsOpts(skip_verification=True)
+        opts1 = _server_opts(skip_verification=True)
         listener.tls_init(opts1)
         manager.poll(10)
 
         listener.tls_free()
 
-        opts2 = TlsOpts(skip_verification=False)
+        opts2 = _server_opts(skip_verification=False)
         listener.tls_init(opts2)
         manager.poll(10)
 

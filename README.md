@@ -118,7 +118,7 @@ make qa             # Run lint + type check + format
 
 ## Project Status
 
-The feature set is considered complete. The vendored Mongoose C library (currently 7.21) is tracked and integrated as needed. From this point on, the project prioritizes correctness, robustness, and stability. We welcome contributions to this end.
+The feature set is considered complete. The vendored Mongoose C library (currently 7.24) is tracked and integrated as needed. From this point on, the project prioritizes correctness, robustness, and stability. We welcome contributions to this end.
 
 ## Development
 

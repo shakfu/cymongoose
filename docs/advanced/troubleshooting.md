@@ -320,9 +320,9 @@ opts = TlsOpts(ca=ca, name="exact.hostname.com")
 opts = TlsOpts(skip_verification=True)
 ```
 
-### "handshake failure"
+### "No server certificate provided"
 
-**Cause**: Missing certificate or key
+**Cause**: `tls_init()` was called on a listener without `cert` and `key`. The connection receives `MG_EV_ERROR` and closes.
 
 **Solution**:
 
@@ -334,6 +334,12 @@ key = open("server.key", "rb").read()
 opts = TlsOpts(cert=cert, key=key)
 conn.tls_init(opts)
 ```
+
+### "handshake failure" with a cert configured
+
+**Cause**: The peer offers only X25519 for key exchange. The built-in TLS stack supports P-256 only.
+
+**Solution**: Configure the peer to also offer P-256 (`secp256r1`/`prime256v1`).
 
 ## Multi-Threading Issues
 

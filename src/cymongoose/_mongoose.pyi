@@ -421,6 +421,8 @@ class Connection:
     ) -> None:
         """Serve files from a directory using Mongoose's built-in static handler.
 
+        Directories without an index file are listed. Upload and delete are not enabled.
+
         Args:
             message: HttpMessage from MG_EV_HTTP_MSG event
             root_dir: Root directory path

@@ -22,9 +22,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/) 
 
 ## [Unreleased]
 
+## [0.3.0]
+
 ### Added
 
 - **Python 3.15 support**: CI test matrix, PyPI classifiers, and cibuildwheel builds (`cp315`) now include 3.15. Wheel builds use cibuildwheel 4.3.5, which ships CPython 3.15.
+
+### Changed
+
+- **Upgraded mongoose from 7.23 to 7.24**, for the security fixes below. The vendored tree remains pristine upstream.
+
+- **Breaking: `tls_init()` on a listener without a certificate now closes it.** 7.24 raises `MG_EV_ERROR` ("No server certificate provided") instead of leaving a listener whose every handshake would fail. Four tests in `tests/test_tls.py` asserted the old state; they now supply `tests/certs/short_sig_server.*`, and `test_tls_init_listener_without_cert_closes` pins the new behaviour.
+
+- **Breaking: built-in TLS dropped X25519**; key exchange is P-256 only. Peers that support only X25519 can no longer connect.
+
+- `serve_dir()` keeps listing directories. 7.24 replaced the compile-time `MG_ENABLE_DIRLIST`, which defaulted to 1 on Unix and Windows, with the per-call `mg_http_serve_opts.enable_dir_listing`. Since `serve_dir()` zero-fills its opts, it would otherwise return 403 for directories. The new `enable_upload` and `enable_delete` options stay off, matching 7.23, where `serve_dir()` handled neither. `test_serve_directory_listing` covers this.
+
+- Removed the `mg_connection.is_resp` declaration from `mongoose.pxd`; 7.24 deleted the field. The binding never read it.
+
+### Security
+
+- Upstream fixes now included that affect paths cymongoose exposes: WebSocket continuation-frame sequencing (CVE-2026-106024); HTTP header-table bounds (CVE-2026-141510); TLS malformed-record and ClientHello extension validation (CVE-2026-141472); TLS certificate signature parsing and verification (CVE-2026-141471); plus HTTP request parsing, URL decoding, WebSocket masking and length, certificate hostname, issuer and timestamp checks, and `mg_match()` path-segment hardening ([release notes](https://github.com/cesanta/mongoose/releases/tag/7.24)).
+
+- The short-integer ECDSA defect noted in 0.2.5 for secp384r1 is fixed: 7.24 pads short `r`/`s` for both P-256 and P-384.
 
 ## [0.2.5]
 

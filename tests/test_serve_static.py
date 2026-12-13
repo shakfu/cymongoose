@@ -47,6 +47,18 @@ class TestServeDir:
             resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/sub/nested.txt", timeout=2)
             assert resp.read() == b"nested content"
 
+    def test_serve_directory_listing(self, tmp_path):
+        """Directory listing stays on; mongoose 7.24 made it opt-in per call."""
+        (tmp_path / "listed.txt").write_text("x")
+
+        def handler(conn, ev, data):
+            if ev == MG_EV_HTTP_MSG:
+                conn.serve_dir(data, str(tmp_path))
+
+        with ServerThread(handler) as port:
+            resp = urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2)
+            assert b"listed.txt" in resp.read()
+
     def test_serve_nonexistent_returns_404(self, tmp_path):
         (tmp_path / "exists.txt").write_text("ok")
 
